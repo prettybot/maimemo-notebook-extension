@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>墨墨单词助手</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 500px;
+      min-height: 400px;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 14px;
+      color: #333;
+      background: #f5f5f5;
+    }
+
+    .header {
+      background: white;
+      padding: 15px 20px;
+      border-bottom: 1px solid #e0e0e0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .header h1 {
+      font-size: 18px;
+      color: #1a73e8;
+    }
+
+    .settings-btn {
+      padding: 6px 12px;
+      background: #f1f3f4;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+      color: #5f6368;
+      transition: background 0.3s;
+    }
+
+    .settings-btn:hover {
+      background: #e8eaed;
+    }
+
+    .tabs {
+      display: flex;
+      background: white;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 15px;
+      text-align: center;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: all 0.3s;
+      font-weight: 500;
+    }
+
+    .tab:hover {
+      background: #f5f5f5;
+    }
+
+    .tab.active {
+      color: #1a73e8;
+      border-bottom-color: #1a73e8;
+    }
+
+    .tab-content {
+      display: none;
+      padding: 20px;
+      max-height: 500px;
+      overflow-y: auto;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .container {
+      background: white;
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      margin-bottom: 15px;
+    }
+
+    h2 {
+      font-size: 16px;
+      margin-bottom: 15px;
+      color: #1a73e8;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+      color: #555;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 14px;
+      transition: border-color 0.3s;
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: #1a73e8;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    button {
+      padding: 10px 15px;
+      border: none;
+      border-radius: 4px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .btn-primary {
+      flex: 1;
+      background: #1a73e8;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #1557b0;
+    }
+
+    .btn-primary:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: #5f6368;
+      color: white;
+    }
+
+    .btn-secondary:hover {
+      background: #494c50;
+    }
+
+    .message {
+      margin-top: 15px;
+      padding: 10px;
+      border-radius: 4px;
+      font-size: 13px;
+      display: none;
+    }
+
+    .message.success {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+
+    .message.error {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+
+    .message.show {
+      display: block;
+    }
+
+    /* 云词本列表样式 */
+    .notepad-list {
+      margin-top: 15px;
+    }
+
+    .notepad-item {
+      padding: 12px;
+      margin-bottom: 10px;
+      border: 2px solid #e0e0e0;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.3s;
+      background: white;
+    }
+
+    .notepad-item:hover {
+      border-color: #1a73e8;
+      background: #f8f9fa;
+    }
+
+    .notepad-item.selected {
+      border-color: #1a73e8;
+      background: #e8f0fe;
+    }
+
+    .notepad-item.selected::before {
+      content: "✓ ";
+      color: #1a73e8;
+      font-weight: bold;
+      margin-right: 5px;
+    }
+
+    .notepad-title {
+      font-weight: 500;
+      margin-bottom: 5px;
+    }
+
+    .notepad-brief {
+      font-size: 12px;
+      color: #666;
+    }
+
+    .notepad-meta {
+      font-size: 11px;
+      color: #999;
+      margin-top: 5px;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 20px;
+      color: #666;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 20px;
+      color: #999;
+    }
+
+
+    /* 单词列表样式 */
+    .word-list {
+      margin-top: 15px;
+    }
+
+    .word-group {
+      margin-bottom: 20px;
+    }
+
+    .word-group-date {
+      font-weight: 600;
+      color: #1a73e8;
+      margin-bottom: 10px;
+      padding-bottom: 5px;
+      border-bottom: 2px solid #e0e0e0;
+    }
+
+    .word-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .word-item {
+      padding: 6px 12px;
+      background: #e8f0fe;
+      border-radius: 4px;
+      font-size: 13px;
+      color: #1a73e8;
+    }
+
+    .word-count {
+      text-align: center;
+      padding: 10px;
+      background: #e8f0fe;
+      border-radius: 4px;
+      margin-bottom: 15px;
+      font-weight: 500;
+      color: #1a73e8;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .refresh-btn {
+      padding: 6px 12px;
+      font-size: 12px;
+      background: #f1f3f4;
+      color: #5f6368;
+    }
+
+    .refresh-btn:hover {
+      background: #e8eaed;
+    }
+
+    .config-notice {
+      background: #fff3cd;
+      border: 1px solid #ffc107;
+      padding: 15px;
+      border-radius: 6px;
+      margin-bottom: 15px;
+      text-align: center;
+    }
+
+    .config-notice p {
+      margin-bottom: 10px;
+      color: #856404;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>📚 墨墨单词助手</h1>
+    <button class="settings-btn" id="settingsBtn">⚙️ 设置</button>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="notepad">📚 云词本</div>
+    <div class="tab" data-tab="words">📝 单词列表</div>
+  </div>
+
+  <!-- 云词本标签页 -->
+  <div class="tab-content active" id="notepad-tab">
+    <div id="config-notice" class="config-notice" style="display: none;">
+      <p>⚠️ 请先配置API密钥</p>
+      <button class="btn-primary" onclick="chrome.runtime.openOptionsPage()">前往设置</button>
+    </div>
+
+    <div class="container">
+      <div class="section-header">
+        <h2>选择云词本</h2>
+        <div>
+          <button class="refresh-btn" id="createNotepadBtn" style="margin-right: 8px;">➕ 新建</button>
+          <button class="refresh-btn" id="refreshBtn">🔄 刷新</button>
+        </div>
+      </div>
+
+      <div id="notepad-message" class="message"></div>
+
+      <div id="notepadList" class="notepad-list">
+        <div class="loading">加载中...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 单词列表标签页 -->
+  <div class="tab-content" id="words-tab">
+    <div class="container">
+      <div class="section-header">
+        <h2>单词列表</h2>
+        <button class="refresh-btn" id="refreshWordsBtn">🔄 刷新</button>
+      </div>
+
+      <div id="words-message" class="message"></div>
+
+      <div id="wordCount" class="word-count" style="display: none;"></div>
+
+      <div id="wordList" class="word-list">
+        <div class="empty">请先选择一个云词本</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/api/maimemo-api.js"></script>
+  <script src="../js/popup.js"></script>
+</body>
+</html>

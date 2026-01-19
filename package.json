@@ -1,0 +1,11 @@
+{
+  "name": "maimemo-notebook-extension",
+  "version": "1.0.0",
+  "description": "墨墨单词Chrome插件",
+  "scripts": {
+    "build": "echo 'No build needed for this extension'"
+  },
+  "keywords": ["chrome-extension", "maimemo"],
+  "author": "",
+  "license": "MIT"
+}
