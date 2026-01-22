@@ -5,7 +5,7 @@ importScripts('api/maimemo-api.js', 'api/deepseek-api.js');
 chrome.runtime.onInstalled.addListener(() => {
   chrome.contextMenus.create({
     id: 'addToMaimemo',
-    title: '获取墨墨释义',
+    title: '添加到墨墨云词本',
     contexts: ['selection']
   });
 });
